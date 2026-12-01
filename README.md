@@ -29,7 +29,7 @@ Data and code are published on Zenodo under the Creative Commons Attribution 4.0
 | Folder or file | Content |
 |---|---|
 | `SCRIPT.R` | Complete analysis and figures |
-| `NODES/` | Reaches (nodes) of the habitat network per year (`NODES_XXXX.shp`) |
+| `NODES/` | Reaches (nodes) of the habitat network per year (`NODES_XXXX/NODES_XXXX.shp`) |
 | `LINKS/` | Links between nodes per year (`LINKS_XXXX.csv`) |
 | `WEIGHTS/` | Habitat suitability of taxa, conversion of habitat types and reach widths |
 | `SAMPLES/` | Presence and absence records of taxa used for validation |
@@ -41,7 +41,7 @@ Data and code are published on Zenodo under the Creative Commons Attribution 4.0
 ## Requirements
 
 - R 4.3 or later (developed with R 4.3.2).
-- R packages loaded at the top of `SCRIPT.R` (installed automatically if missing): this.path, readxl, data.table, tidyverse, igraph, sf, terra, raster, future.apply, vegan, cluster, factoextra, riverconn, ggnewscale, ggtext, paletteer, plotly, ggspatial, ggfx, ggridges, patchwork, elevatr, grid, png, ragg, latex2exp and xdvir. In addition, rstudioapi, scales, broom and ggpubr are called directly.
+- R packages loaded at the top of `SCRIPT.R` (installed automatically if missing): rstudioapi, scales, broom, ggpubr, cowplot, giscoR, this.path, readxl, data.table, tidyverse, igraph, sf, terra, raster, future.apply, vegan, cluster, factoextra, riverconn, ggnewscale, ggtext, paletteer, plotly, ggspatial, ggfx, ggridges, patchwork, elevatr, grid, png, ragg, latex2exp and xdvir.
 - [Git LFS](https://git-lfs.com) to download the large shapefiles (`RCI_MASTER`, `VALIDATION`, `RIVERS`) when cloning the repository.
 - TinyTeX with XeLaTeX for the conceptual figure (`CONCEPT`), which renders formulas with xdvir.
 - An internet connection for the elevation data of the study site map (elevatr).
@@ -62,7 +62,7 @@ Abbreviations used below:
 - **Dispersal modes (`DISP`):** `MDM` medium distance migrants, `SDM` short distance migrants, `PD` passive dispersers, `EUC` taxa dispersing more independently of the network structure.
 - **Suitability clusters (`SC`):** groups of taxa with similar habitat preferences, from taxa of highly dynamic waterbodies (SC1) to taxa of isolated standing waters (SC4).
 
-### NODES/NODES_XXXX.shp
+### NODES/NODES_XXXX/NODES_XXXX.shp
 
 Reaches (nodes) of the habitat network in year XXXX, as spatial line features.
 

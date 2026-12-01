@@ -9,6 +9,7 @@ BIN <- normalizePath(file.path(Sys.getenv("APPDATA"), "TinyTeX", "bin", "windows
 Sys.setenv(PATH = paste(BIN, Sys.getenv("PATH"), sep = ";"))
 
 packages <- c(
+  "rstudioapi", "scales", "broom", "ggpubr", "cowplot", "giscoR",
   "this.path", "readxl", "data.table", "tidyverse", "igraph", "sf", "terra", "raster",
   "future.apply", "vegan", "cluster", "factoextra", "riverconn",
   "ggnewscale", "ggtext", "paletteer", "plotly", "ggspatial", "ggfx", "ggridges", "patchwork", "elevatr",
@@ -3125,7 +3126,6 @@ DAMS_CC <- DAM_YEARS %>%
   left_join(DAMS, by = "NUM") %>%
   mutate(Y = Y - Y_OFFSET * (match(YEAR, YEAR_LEVELS) - 1))
 
-# Impounded sections (figure 1) for 1996 and 2022 (IMPOUNDMENTS is already shifted by one row)
 IMPOUNDMENTS_CC <- rbind(
   shift_y(IMPOUNDMENTS, -4 * Y_OFFSET),
   shift_y(IMPOUNDMENTS, -5 * Y_OFFSET)
