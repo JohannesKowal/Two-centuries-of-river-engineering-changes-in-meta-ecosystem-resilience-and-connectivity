@@ -179,8 +179,8 @@ index_calculation_2 <- function (graph_list, param_list, year){
       if (nrow(vertex_attr(graph) %>% as_tibble()) == 1 &
           param_list$index_type[config] == "full") {
         
-        INDICES[[config]][[sub_graph]] <- data.frame("num"   = vertex_attr(graph) %>% as_tibble() %>% pull(param_list$weight[config]),
-                                                     "den"   = vertex_attr(graph) %>% as_tibble() %>% pull(param_list$weight[config]),
+        INDICES[[config]][[sub_graph]] <- data.frame("num"   = (vertex_attr(graph) %>% as_tibble() %>% pull(param_list$weight[config]))^2,
+                                                     "den"   = (vertex_attr(graph) %>% as_tibble() %>% pull(param_list$weight[config]))^2,
                                                      "index" = 1) %>%
           cbind(param_list[config,],
                 "name"    = NA,
@@ -1558,8 +1558,7 @@ KERNEL_FACTOR <- 0.05^(1/TR)
 for (w in WEIGHTS) {
   cat("Processing", w, "\n")
   W_VALS <- NODE_1817_CENTROID[[w]]
-  diag(DIST_MAT) <- NA
-  NODE_1817_CENTROID[[paste0("RCI_EUC_", w)]] <- rowSums(W_VALS * (KERNEL_FACTOR^DIST_MAT), na.rm = TRUE)
+  NODE_1817_CENTROID[[paste0("RCI_EUC_", w)]] <- as.vector((KERNEL_FACTOR^DIST_MAT) %*% replace_na(W_VALS, 0))
 }
 
 EUC_1817 <- NODE_1817_CENTROID %>%
@@ -1588,8 +1587,7 @@ KERNEL_FACTOR <- 0.05^(1/TR)
 for (w in WEIGHTS) {
   cat("Processing", w, "\n")
   W_VALS <- NODE_1857_CENTROID[[w]]
-  diag(DIST_MAT) <- NA
-  NODE_1857_CENTROID[[paste0("RCI_EUC_", w)]] <- rowSums(W_VALS * (KERNEL_FACTOR^DIST_MAT), na.rm = TRUE)
+  NODE_1857_CENTROID[[paste0("RCI_EUC_", w)]] <- as.vector((KERNEL_FACTOR^DIST_MAT) %*% replace_na(W_VALS, 0))
 }
 
 EUC_1857 <- NODE_1857_CENTROID %>%
@@ -1618,8 +1616,7 @@ KERNEL_FACTOR <- 0.05^(1/TR)
 for (w in WEIGHTS) {
   cat("Processing", w, "\n")
   W_VALS <- NODE_1875_CENTROID[[w]]
-  diag(DIST_MAT) <- NA
-  NODE_1875_CENTROID[[paste0("RCI_EUC_", w)]] <- rowSums(W_VALS * (KERNEL_FACTOR^DIST_MAT), na.rm = TRUE)
+  NODE_1875_CENTROID[[paste0("RCI_EUC_", w)]] <- as.vector((KERNEL_FACTOR^DIST_MAT) %*% replace_na(W_VALS, 0))
 }
 
 EUC_1875 <- NODE_1875_CENTROID %>%
@@ -1648,8 +1645,7 @@ KERNEL_FACTOR <- 0.05^(1/TR)
 for (w in WEIGHTS) {
   cat("Processing", w, "\n")
   W_VALS <- NODE_1910_CENTROID[[w]]
-  diag(DIST_MAT) <- NA
-  NODE_1910_CENTROID[[paste0("RCI_EUC_", w)]] <- rowSums(W_VALS * (KERNEL_FACTOR^DIST_MAT), na.rm = TRUE)
+  NODE_1910_CENTROID[[paste0("RCI_EUC_", w)]] <- as.vector((KERNEL_FACTOR^DIST_MAT) %*% replace_na(W_VALS, 0))
 }
 
 EUC_1910 <- NODE_1910_CENTROID %>%
@@ -1678,8 +1674,7 @@ KERNEL_FACTOR <- 0.05^(1/TR)
 for (w in WEIGHTS) {
   cat("Processing", w, "\n")
   W_VALS <- NODE_1965_CENTROID[[w]]
-  diag(DIST_MAT) <- NA
-  NODE_1965_CENTROID[[paste0("RCI_EUC_", w)]] <- rowSums(W_VALS * (KERNEL_FACTOR^DIST_MAT), na.rm = TRUE)
+  NODE_1965_CENTROID[[paste0("RCI_EUC_", w)]] <- as.vector((KERNEL_FACTOR^DIST_MAT) %*% replace_na(W_VALS, 0))
 }
 
 EUC_1965 <- NODE_1965_CENTROID %>%
@@ -1708,8 +1703,7 @@ KERNEL_FACTOR <- 0.05^(1/TR)
 for (w in WEIGHTS) {
   cat("Processing", w, "\n")
   W_VALS <- NODE_1996_CENTROID[[w]]
-  diag(DIST_MAT) <- NA
-  NODE_1996_CENTROID[[paste0("RCI_EUC_", w)]] <- rowSums(W_VALS * (KERNEL_FACTOR^DIST_MAT), na.rm = TRUE)
+  NODE_1996_CENTROID[[paste0("RCI_EUC_", w)]] <- as.vector((KERNEL_FACTOR^DIST_MAT) %*% replace_na(W_VALS, 0))
 }
 
 EUC_1996 <- NODE_1996_CENTROID %>%
@@ -1738,8 +1732,7 @@ KERNEL_FACTOR <- 0.05^(1/TR)
 for (w in WEIGHTS) {
   cat("Processing", w, "\n")
   W_VALS <- NODE_2022_CENTROID[[w]]
-  diag(DIST_MAT) <- NA
-  NODE_2022_CENTROID[[paste0("RCI_EUC_", w)]] <- rowSums(W_VALS * (KERNEL_FACTOR^DIST_MAT), na.rm = TRUE)
+  NODE_2022_CENTROID[[paste0("RCI_EUC_", w)]] <- as.vector((KERNEL_FACTOR^DIST_MAT) %*% replace_na(W_VALS, 0))
 }
 
 EUC_2022 <- NODE_2022_CENTROID %>%
@@ -1778,16 +1771,11 @@ for (year in c(1817, 1857, 1875, 1910, 1965, 1996, 2022)) {
   DIST_MATRIX   <- as.matrix(dist(COORDS))
   KERNEL_FACTOR <- 0.05^(1/TR)
 
-  CCI_EUC_WIDE <- RCI_EUC %>%
-    filter(YEAR == year) %>%
-    mutate(SC = paste0("SC", SC)) %>%
-    pivot_wider(names_from = SC, values_from = NUM)
-
   for (sc in paste0("SC", 1:4)) {
 
     cat("Processing: ", sc, "\n")
 
-    W <- CCI_EUC_WIDE[[sc]]
+    W <- replace_na(NODE_CENTROID[[paste0("W", sc)]], 0)
     CCI_VAL <- sum(outer(W, W) * (KERNEL_FACTOR^DIST_MATRIX))
     CCI_EUC[[paste0("CCI_", sc, "_", year)]] <- data.frame(
       YEAR = year,
@@ -2204,7 +2192,7 @@ for (year in 1:length(YEARS)) {
       tibble(YEAR   = as.numeric(YEARS[year]),
              CONF   = CONFIGS[conf],
              TYPE   = "W_S",
-             MEAN   = mean(W[W_S > 0]))
+             MEAN   = mean(W_S[W_S > 0]))
     )
 
   }
