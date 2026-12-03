@@ -1171,9 +1171,6 @@ LINKS_1996_CONCAT <- LINKS_1996 %>%
           mutate(NEAR_FID = as.numeric(NEAR_FID) + 2 + max(as.numeric(NODE_WEIGHTS_1996$name)) * 2)
   )
 
-# ggplotly(ggplot(NODES_1996)+
-#   geom_sf(aes(text = FID)))
-
 UPSTREAM_NODES   <- c(2135, 2164)
 DOWNSTREAM_NODES <- c(1599, 1589)
 
@@ -1213,8 +1210,6 @@ GRAPH_1996_DECOMP_TEMP_CONCAT <- decompose(GRAPH_1996_CONCAT)
 GRAPH_1996_DECOMP_CONCAT <- list()
 GRAPH_1996_DECOMP_CONCAT[[1]] <- 1:length(GRAPH_1996_DECOMP_TEMP_CONCAT)
 GRAPH_1996_DECOMP_CONCAT <- c(GRAPH_1996_DECOMP_CONCAT, GRAPH_1996_DECOMP_TEMP_CONCAT)
-
-# is_connected(GRAPH_1996_DECOMP_TEMP_CONCAT[[1]])
 
 ### 2022 ####
 
@@ -1839,6 +1834,8 @@ CCI_MASTER <- CCI_NET %>%
   relocate(ID, .before = CCI) %>%
   dplyr::select(-DIST)
 
+write_csv(CCI_MASTER, "./RESULTS/CCI_MASTER.csv")
+
 # ~~~~~~~~~~~~~~~~~~~~ ####
 # ~~~~~~ ><{{{°> ~~~~~ ####
 # ~~~~~~~~~~~~~~~~~~~~ ####
@@ -1943,22 +1940,7 @@ REDUNDANT_i        <- which(colnames(COR) %in% REDUNDANT)
 COR                <- COR[-REDUNDANT_i, -REDUNDANT_i]
 COR
 
-REDUNDANT          <- c(REDUNDANT, c("SC1_PD"))
-REDUNDANT_i        <- which(colnames(COR) %in% REDUNDANT)
-COR                <- COR[-REDUNDANT_i, -REDUNDANT_i]
-COR
-
 REDUNDANT          <- c(REDUNDANT, c("SC1_SDM"))
-REDUNDANT_i        <- which(colnames(COR) %in% REDUNDANT)
-COR                <- COR[-REDUNDANT_i, -REDUNDANT_i]
-COR
-
-REDUNDANT          <- c(REDUNDANT, c("SC4_PD"))
-REDUNDANT_i        <- which(colnames(COR) %in% REDUNDANT)
-COR                <- COR[-REDUNDANT_i, -REDUNDANT_i]
-COR
-
-REDUNDANT          <- c(REDUNDANT, c("SC3_SDM"))
 REDUNDANT_i        <- which(colnames(COR) %in% REDUNDANT)
 COR                <- COR[-REDUNDANT_i, -REDUNDANT_i]
 COR
@@ -2393,8 +2375,8 @@ for (year in 1:length(YEARS)) {
   for (layer in LAYER_ID) {
 
     i                     <- which(V(G)$LAYER == layer)
-    NODES                 <- NODE_IDS[i]
-    RCI_MAT[NODES, layer] <- V(G)$RCI_S[i]
+    IDS                 <- NODE_IDS[i]
+    RCI_MAT[IDS, layer] <- V(G)$RCI_S[i]
 
   }
 
@@ -2417,17 +2399,19 @@ DISSIMILARITY <- map2_dfr(
 
 write_csv(DISSIMILARITY, "./RESULTS/DISSIMILARITY.csv")
 
-### MODULARITY ####
+### FUNCTIONAL MESH SIZE ####
 
-MODULARITY <- tibble(
-  YEAR = YEARS,
-  MD   = NA
+MESH <- tibble(
+  YEAR      = YEARS,
+  TOTAL_KM  = NA,
+  MESH_KM   = NA,
+  MESH_NORM = NA
 )
 
 for (year in 1:length(YEARS)) {
   
   gc()
-  cat("Calculating modularity for ", YEARS[[year]], "\n")
+  cat("Calculating functional mesh size for ", YEARS[[year]], "\n")
   
   G           <- LAYERS[[year]][[1]][[3]]
   G           <- as_undirected(G, mode = "collapse", edge.attr.comb = "ignore")
@@ -2435,7 +2419,7 @@ for (year in 1:length(YEARS)) {
     dplyr::select(from, to)
   
   VERTEX_ATTR <- tibble(name = V(G)$name, CC = as.numeric(V(G)$CC)) %>%
-    left_join(NODES[[YEARS[year]]] %>%
+    left_join(NODES[[as.character(YEARS[year])]] %>%
                 st_drop_geometry() %>%
                 mutate(name = as.character(FID)) %>%
                 dplyr::select(name, LENGTH),
@@ -2476,18 +2460,17 @@ for (year in 1:length(YEARS)) {
   H           <- igraph::simplify(H)
   
   EDGE_NODES  <- ends(H, E(H), names = FALSE)
-  WEIGHT      <- (0.5 * V(H)$LENGTH[EDGE_NODES[, 1]] + 0.5 * V(H)$LENGTH[EDGE_NODES[, 2]])
-  
-  W_INV               <- 1 / (WEIGHT + 10e-6)
-  CC_FROM             <- V(H)$CC[EDGE_NODES[, 1]]
-  CC_TO               <- V(H)$CC[EDGE_NODES[, 2]]
-  A                   <- sapply(1:4, function(cc) (sum(W_INV[CC_FROM == cc]) + sum(W_INV[CC_TO == cc])) / (2 * sum(W_INV)))
-  MD                  <- igraph::modularity(H, membership = V(H)$CC, weights = W_INV, directed = FALSE)
-  MODULARITY$MD[year] <- MD / (1 - sum(A^2))
-  
+  H_FUNC      <- delete_edges(H, which(V(H)$CC[EDGE_NODES[, 1]] != V(H)$CC[EDGE_NODES[, 2]]))
+  PATCH       <- components(H_FUNC)$membership
+  PATCH_KM    <- tapply(V(H_FUNC)$LENGTH / 1000, PATCH, sum)
+
+  MESH$TOTAL_KM[year]  <- sum(PATCH_KM)
+  MESH$MESH_KM[year]   <- sum(PATCH_KM^2) / sum(PATCH_KM)
+  MESH$MESH_NORM[year] <- MESH$MESH_KM[year] / MESH$TOTAL_KM[year]
+
 }
 
-write_csv(MODULARITY, "./RESULTS/MODULARITY.csv")
+write_csv(MESH, "./RESULTS/MESH.csv")
 
 # ~~~~~~~~~~~~~~~~~~~~ ####       
 # ~~~~~~ ><{{{°> ~~~~~ ####
@@ -2501,7 +2484,7 @@ RCI_MASTER        <- st_read("./RESULTS/RCI_MASTER/RCI_MASTER.shp")
 CCI_MASTER        <- read_csv("./RESULTS/CCI_MASTER.csv")
 ROBUSTNESS        <- read_rds("./RESULTS/ROBUSTNESS.rds")
 DISSIMILARITY     <- read_csv("./RESULTS/DISSIMILARITY.csv")
-MODULARITY        <- read_csv("./RESULTS/MODULARITY.csv")
+MESH              <- read_csv("./RESULTS/MESH.csv")
 SIGNIFICANCE      <- read_csv("./RESULTS/SIGNIFICANCE.csv")
 VALIDATION        <- st_read("./RESULTS/VALIDATION/VALIDATION.shp")
 CLUSTER_VARIABLES <- read_csv("./RESULTS/CLUSTER_VARIABLES.csv")
@@ -3893,6 +3876,8 @@ ROBUSTNESS_PLOT <- ROBUSTNESS %>%
   summarise(DIST_SD   = sd(DIST_MEAN),
             DIST_MEAN = mean(DIST_MEAN)) %>%
   ungroup() %>%
+  mutate(DIST_SD   = DIST_SD / DIST_MEAN[YEAR == 1817 & REMOVED == 0],
+         DIST_MEAN = DIST_MEAN / DIST_MEAN[YEAR == 1817 & REMOVED == 0]) %>%
   mutate(INT_LOW = DIST_MEAN - DIST_SD,
          INT_UP  = DIST_MEAN + DIST_SD)
 
@@ -3924,7 +3909,7 @@ P_ROB <- ggplot(ROBUSTNESS_PLOT,
     position    = position_jitter(width = 0, height = 0)
   ) +
 
-  scale_y_continuous(name = expression(paste("log(", bold("Path length"), ")", collapse = ""))) +
+  scale_y_continuous(name = expression(paste("log(", bold("Relative path length"), " + 1)", collapse = ""))) +
   scale_x_continuous(name = "Nodes removed", expand = expansion(mult = .1)) +
   scale_color_manual(values = alpha(c("#468892",
                                       "#74F3D3",
@@ -3982,12 +3967,12 @@ P_DISS <- ggplot(DISSIMILARITY, aes(x = as.numeric(YEAR), y = DISSIMILARITY, fil
   ) +
   labs(title = expression(paste(bold("B"))))
 
-### MODULARITY ####
+### FUNCTIONAL MESH SIZE ####
 
-P_MOD <- ggplot(MODULARITY, aes(x = as.numeric(YEARS), y = MD, fill = as.factor(YEAR))) +
+P_MESH <- ggplot(MESH, aes(x = as.numeric(YEAR), y = MESH_NORM, fill = as.factor(YEAR))) +
   geom_bar(stat = "identity", alpha = .8, color = "grey40", linewidth = .3) +
   scale_x_continuous(breaks = c(1817, 1857, 1875, 1910, 1965, 1996, 2022)) +
-  scale_y_continuous(name = "Normalized CC modularity") +
+  scale_y_continuous(name = "Normalized functional mesh size") +
   scale_fill_manual(values = c("#468892",
                                "#74F3D3",
                                "#751C6D",
@@ -3995,7 +3980,6 @@ P_MOD <- ggplot(MODULARITY, aes(x = as.numeric(YEARS), y = MD, fill = as.factor(
                                "#FDC067",
                                "#9F6619",
                                "grey40"), name = "Year") +
-  coord_cartesian(ylim = c(.7, 1)) +
   theme(
     plot.margin       = margin(0, 5, 0, 5),
     axis.text.y       = element_text(size = 6, color = "grey40"),
@@ -4029,13 +4013,13 @@ P_MOD <- ggplot(MODULARITY, aes(x = as.numeric(YEARS), y = MD, fill = as.factor(
     )
   )
 
-LEGEND_YEARS <- ggpubr::get_legend(P_MOD)
+LEGEND_YEARS <- ggpubr::get_legend(P_MESH)
 LEGEND_YEARS <- ggpubr::as_ggplot(LEGEND_YEARS)
-P_MOD        <- P_MOD + theme(legend.position = "none")
+P_MESH       <- P_MESH + theme(legend.position = "none")
 
-### ROB. + DISSIM. + MOD. ####
+### ROB. + DISSIM. + MESH ####
 
-RESILIENCE <- LEGEND_YEARS / (P_ROB + P_DISS + P_MOD) +
+RESILIENCE <- LEGEND_YEARS / (P_ROB + P_DISS + P_MESH) +
   plot_layout(heights = c(.1, 1))
 
 ggsave(RESILIENCE, filename= "./PLOTS/RESILIENCE.png", width= 174, height= 72, unit= "mm", dpi = 600, bg = "white")
@@ -4636,7 +4620,7 @@ BOXES <- tribble(
   "CCI",   "box",  X_RIGHT[1], X_RIGHT[2], Y_IDX[1],   Y_IDX[2],   "CCI",
   "CLU",   "box",  COL_X0[1],  COL_X1[2],  Y_CLU[1],   Y_CLU[2],   "Connectivity clusters (CC)",
   "MUL",   "box",  COL_X0[3],  COL_X1[5],  Y_CLU[1],   Y_CLU[2],   "Multilayer network",
-  "MOD",   "box",  COL_X0[1],  COL_X1[2],  Y_RES[1],   Y_RES[2],   "CC modularity",
+  "MOD",   "box",  COL_X0[1],  COL_X1[2],  Y_RES[1],   Y_RES[2],   "Functional mesh size",
   "ROB",   "box",  X_MID[1],   X_MID[2],   Y_RES[1],   Y_RES[2],   "Robustness",
   "DSM",   "box",  X_RIGHT[1], X_RIGHT[2], Y_RES[1],   Y_RES[2],   "Dissimilarity"
 )
@@ -4717,16 +4701,16 @@ TEXT <- tribble(
   "CCI",   3,    "display", 0,   "$\\displaystyle CCI = \\sum_{i=1}^{n} \\sum_{j=1}^{n} B_{ij}\\;c_{ij}\\;w_i\\;w_j$",
   "CLU",   1,    "bodyvar", 0,   "bold('RCI')~'configurations grouped across'",
   "CLU",   2,    "bodyvar", 0,   "'years into four'~bold('CCs')*':'",
-  "CLU",   3,    "bodyvar", 0,   "'6 '*bold('RCIs')*' (Kendall \u03c4 \u2264 0.7),'",
+  "CLU",   3,    "bodyvar", 0,   "'9 '*bold('RCIs')*' (Kendall \u03c4 \u2264 0.7),'",
   "CLU",   4,    "body",    0,   "z and ln(x + 2) transformed",
   "MUL",   1,    "bodyvar", 0,   "'One layer per '*bold('RCI')*' configuration (13),'",
   "MUL",   2,    "body",    0,   "same topology, linked across layers",
   "MUL",   3,    "bodyvar", 0,   "'Node weights: '*bold('RCI')*' (scaled)'",
   "MUL",   4,    "math",    0,   "'Link weights: '*bold(L^w)*' (scaled)'",
-  "MOD",   1,    "body",    0,   "Spatial modularity of CCs",
-  "MOD",   2,    "body",    0,   "describing habitats with similar",
-  "MOD",   3,    "body",    0,   "functionality per year",
-  "MOD",   4,    "foot",    0,   "\u2191 modularity: spatial segregation",
+  "MOD",   1,    "body",    0,   "Effective mesh size of patches",
+  "MOD",   2,    "body",    0,   "of connected reaches with the",
+  "MOD",   3,    "body",    0,   "same CC, normalized per year",
+  "MOD",   4,    "foot",    0,   "\u2193 mesh size: fragmentation",
   "ROB",   1,    "body",    0,   "Reachability adjusted mean",
   "ROB",   2,    "body",    0,   "path length following node",
   "ROB",   3,    "bodyvar", 0,   "'removal by increasing'~bold('RCI')",
@@ -5090,10 +5074,9 @@ ICON_THEME <- theme_void() +
     aspect.ratio     = 1
   )
 
-P_MOD_ICON <- ggplot(MODULARITY, aes(x = as.numeric(YEAR), y = MD, fill = as.factor(YEAR))) +
+P_MESH_ICON <- ggplot(MESH, aes(x = as.numeric(YEAR), y = MESH_NORM, fill = as.factor(YEAR))) +
   geom_col(colour = INK, alpha = .8, linewidth = .15) +
   scale_fill_manual(values = YEAR_COLOURS) +
-  coord_cartesian(ylim = c(.7, 1)) +
   ICON_THEME
 
 P_ROB_ICON <- ggplot(ROBUSTNESS_PLOT, aes(x = REMOVED, group = as.factor(YEAR))) +
@@ -5108,10 +5091,10 @@ P_DISS_ICON <- ggplot(DISSIMILARITY, aes(x = as.numeric(YEAR), y = DISSIMILARITY
   ICON_THEME
 
 RES_ICONS <- tibble(
-  PLOT = list(P_MOD_ICON, P_ROB_ICON, P_DISS_ICON),
+  PLOT = list(P_MESH_ICON, P_ROB_ICON, P_DISS_ICON),
   X1   = c(COL_X1[2], X_MID[2], X_RIGHT[2]) - PAD,
   XLAB = c("Year", "Nodes removed", "Year"),
-  YLAB = c("Modularity", "Path length", "Dissimilarity")
+  YLAB = c("Mesh size", "Path length", "Dissimilarity")
 ) %>%
   mutate(
     X0 = X1 - INS_W,

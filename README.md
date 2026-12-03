@@ -21,7 +21,7 @@ Data and code are published on Zenodo under the Creative Commons Attribution 4.0
 2. **CALCULATE INDICES:** reach and catchment connectivity indices (RCI, CCI) with the riverconn package, along the network for medium and short distance migrants (MDM, SDM) and passive dispersers (PD), and along Euclidean distances for taxa dispersing more independently of the network structure (EUC).
 3. **VALIDATION:** comparison of RCIs at sites where taxa were present and absent in 2022 (one sided Wilcoxon tests).
 4. **CC (CLUSTERS):** connectivity clusters (CC) of reaches based on their RCIs.
-5. **RESILIENCE:** multilayer networks and three structural indicators: robustness, dissimilarity between layers and modularity of connectivity clusters.
+5. **RESILIENCE:** multilayer networks and three structural indicators: robustness, dissimilarity between layers and functional mesh size of connectivity clusters.
 6. **PLOTS:** all figures of the manuscript and the SI Appendix, based on the saved results.
 
 ## Repository structure
@@ -205,9 +205,9 @@ Share of connected node pairs (`REACH_SHARE`) per year (`YEAR`) and number of re
 
 Dissimilarity (`DISSIMILARITY`) between pairs of layers (`CONFIG_1`, `CONFIG_2`) of the multilayer network per year (`YEAR`).
 
-### RESULTS/MODULARITY.csv
+### RESULTS/MESH.csv
 
-Normalized modularity of the connectivity clusters (`MD`) per year (`YEAR`).
+Functional effective mesh size per year (`YEAR`), based on patches of connected reaches with the same connectivity cluster: total length of all reaches (`TOTAL_KM`), effective mesh size (`MESH_KM`, sum of squared patch lengths divided by `TOTAL_KM`, following Jaeger 2000) and effective mesh size normalized by the total length (`MESH_NORM`).
 
 ### RESULTS/HABITAT_AREA.csv
 
@@ -239,5 +239,6 @@ Total length and area of reaches per habitat type, year and impoundment.
 - Chovanec A, Waringer J, Straif M, Graf W, Reckendorfer W, Waringer-Löschenkohl A, Waidbacher H, Schultz H (2005) The Floodplain Index: a new approach for assessing the ecological status of river/floodplain systems according to the EU Water Framework Directive. Archiv für Hydrobiologie, Large Rivers 15, 169 to 185.
 - Hohensinner S, Jungwirth M, Muhar S, Schmutz S (2011) Spatio-temporal habitat dynamics in a changing Danube River landscape 1812 to 2006. River Research and Applications 27(8), 939 to 955. https://doi.org/10.1002/rra.1407
 - Hollister J, Shah T, Nowosad J, Robitaille A, Beck M, Johnson M (2023) elevatr: Access Elevation Data from Various APIs. R package version 0.99.0. https://doi.org/10.5281/zenodo.8335450
+- Jaeger JAG (2000) Landscape division, splitting index, and effective mesh size: new measures of landscape fragmentation. Landscape Ecology 15(2), 115 to 130. https://doi.org/10.1023/A:1008129329289
 - Kowal JL, Haidvogl G, Funk A, Schützenhofer J, Branco P, Ferreira MT, Meulenbroek P, Schinegger R, Hein T (2025) Over 100 years of longitudinal connectivity changes from the perspective of a migratory fish species. Ecological Indicators 175, 113436. https://doi.org/10.1016/j.ecolind.2025.113436
 - Lehner B, Grill G (2013) Global river hydrography and network routing: baseline data and new approaches to study the world's large river systems. Hydrological Processes 27(15), 2171 to 2186. https://doi.org/10.1002/hyp.9740

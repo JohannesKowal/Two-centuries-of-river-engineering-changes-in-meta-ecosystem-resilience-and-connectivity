@@ -1,7 +1,10 @@
 SC,DISP,LABEL
 1,MDM,(Clustering variable)
 2,SDM,(Clustering variable)
+3,SDM,(Clustering variable)
+1,PD,(Clustering variable)
 2,PD,(Clustering variable)
+4,PD,(Clustering variable)
 1,EUC,(Clustering variable)
 3,EUC,(Clustering variable)
 4,EUC,(Clustering variable)
