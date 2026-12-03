@@ -3465,6 +3465,7 @@ P_HAB <- P_HAB_1 +
   )
 
 ggsave(P_HAB, filename= "./PLOTS/HABITATS_SPATIAL.png", width= 178, height= 200, unit= "mm", dpi = 600)
+PNG_TO_PDF("./PLOTS/HABITATS_SPATIAL.png", WIDTH = 178, HEIGHT = 200)
 
 ## NON-SPATIAL ####
 ### CCI ####
@@ -3909,7 +3910,7 @@ P_ROB <- ggplot(ROBUSTNESS_PLOT,
     position    = position_jitter(width = 0, height = 0)
   ) +
 
-  scale_y_continuous(name = expression(paste("log(", bold("Relative path length"), " + 1)", collapse = ""))) +
+  scale_y_continuous(name = expression(paste("ln(", bold("Relative path length"), " + 1)", collapse = ""))) +
   scale_x_continuous(name = "Nodes removed", expand = expansion(mult = .1)) +
   scale_color_manual(values = alpha(c("#468892",
                                       "#74F3D3",
@@ -4158,6 +4159,7 @@ P_SC <- ggpubr::ggarrange(P_SC, LEGENDS, ncol= 1, heights= c(10, 1)) + theme(plo
   theme(plot.background  = element_rect(fill="white", color = "white"))
 
 ggsave(P_SC, filename= "./PLOTS/SC.png", width= 174, height= 150, unit= "mm", dpi = 600)
+ggsave(P_SC, filename= "./PLOTS/SC.pdf", width= 174, height= 150, unit= "mm", device = cairo_pdf)
 
 ### SC ERROR ####
 
@@ -4295,6 +4297,7 @@ ERROR_WIDTH <- ggpubr::ggarrange(P_SC_ERROR, P_WIDTH, widths = c(1,.91)) +
   theme(plot.margin = margin(0,0,0,1), plot.background = element_rect(fill = "white", color = "white"))
 
 ggsave(ERROR_WIDTH, filename= "./PLOTS/ERROR_WIDTHS.png", width= 174, height= 63, unit= "mm", dpi = 600)
+ggsave(ERROR_WIDTH, filename= "./PLOTS/ERROR_WIDTHS.pdf", width= 174, height= 63, unit= "mm", device = cairo_pdf)
 
 ### GROUP + DISP SC ####
 
@@ -4393,6 +4396,7 @@ P_DISP <- ggplot(SC_TAXA_PLOT_DISP, aes(x = as.factor(SC), y = N_TAXA, fill = DI
 
 P_TAXA_SC <- pair_plot(P_GROUP, P_DISP)
 ggsave(P_TAXA_SC$PLOT, filename= "./PLOTS/TAXA_SC.png", width= 174, height= P_TAXA_SC$HEIGHT, unit= "mm", dpi = 600)
+ggsave(P_TAXA_SC$PLOT, filename= "./PLOTS/TAXA_SC.pdf", width= 174, height= P_TAXA_SC$HEIGHT, unit= "mm", device = cairo_pdf)
 
 ### K CLUSTER ####
 
@@ -4434,6 +4438,7 @@ k_plot <- function(VAR, K_FINAL) {
 P_K <- pair_plot(k_plot("SC", 5), k_plot("CC", 4))
 
 ggsave(P_K$PLOT, filename= "./PLOTS/K.png", width= 174, height= P_K$HEIGHT, unit= "mm", dpi = 600)
+ggsave(P_K$PLOT, filename= "./PLOTS/K.pdf", width= 174, height= P_K$HEIGHT, unit= "mm", device = cairo_pdf)
 
 ### VALIDATION ####
 
@@ -4527,6 +4532,10 @@ idx <- which(P_VALIDATION$layout$name %in% c("axis-r-3", "axis-r-4"))
 P_VALIDATION$layout[idx, c("l", "r")] <- P_VALIDATION$layout[idx, c("l", "r")] + c(-2, -4)
 
 agg_png("./PLOTS/VALIDATION.png", width= 174/25.4*600, height= 150/25.4*600, res = 600)
+grid.draw(P_VALIDATION)
+dev.off()
+
+cairo_pdf("./PLOTS/VALIDATION.pdf", width= 174/25.4, height= 150/25.4)
 grid.draw(P_VALIDATION)
 dev.off()
 
@@ -5349,6 +5358,7 @@ P_NC_NETWORK <- ggplot(tibble(STRIP = "Network")) +
 P_NC <- pair_plot(P_NC_REACHES, P_NC_NETWORK)
 
 ggsave(P_NC$PLOT, filename= "./PLOTS/NETWORK.png", width= 174, height= P_NC$HEIGHT, unit= "mm", dpi = 600)
+ggsave(P_NC$PLOT, filename= "./PLOTS/NETWORK.pdf", width= 174, height= P_NC$HEIGHT, unit= "mm", device = cairo_pdf)
 
 # ~~~~~~~~~~~~~~~~~~~~ ####       
 # ~~~~~~ ><{{{°> ~~~~~ ####

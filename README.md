@@ -34,7 +34,7 @@ Data and code are published on Zenodo under the Creative Commons Attribution 4.0
 | `WEIGHTS/` | Habitat suitability of taxa, conversion of habitat types and reach widths |
 | `SAMPLES/` | Presence and absence records of taxa used for validation |
 | `RESULTS/` | Saved results of the analysis (indices, validation, clusters, resilience indicators, habitat areas) |
-| `PLOTS/` | Figures (main figures also as PDF) and spatial layers used for the maps |
+| `PLOTS/` | Figures (as PNG and PDF) and spatial layers used for the maps |
 | `ICONS/` | Icons of the dispersal modes used in the figures |
 | `PROGRESS_LOG_ROBUSTNESS.txt` | Progress log written during the robustness analysis |
 
