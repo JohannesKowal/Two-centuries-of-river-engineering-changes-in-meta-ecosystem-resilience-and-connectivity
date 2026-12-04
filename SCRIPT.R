@@ -4687,7 +4687,7 @@ TEXT <- tribble(
   "NET_1", 2,    "math",    0,   "'< 500 m and connectors'",
   "NET_1", 3,    "math",    0,   "bold('Links:')~'segment junctions,'",
   "NET_1", 4,    "math",    0,   "'confluences and barriers'",
-  "NET_2", 1,    "frac",    0,   "$\\displaystyle w_j = \\ln(L_j\\,W_{y,h})\\,\\Big(\\frac{S_{sc,h}}{10}\\Big)^{2}$",
+  "NET_2", 1,    "frac",    0,   "$\\displaystyle w_j = \\ln(L_j\\,W_{y,h})\\,\\frac{S_{sc,h}^{2}}{100}$",
   "NET_2", 2,    "notevar", 0,   "'Weight of node '*bold('j')",
   "NET_2", 3,    "note",    0,   "Habitat quantity and quality",
   "NET_3", 1,    "display", 0,   "$\\displaystyle L_j^w = \\frac{L_j}{\\frac{S_{sc,h}}{10} + \\varepsilon}$",
