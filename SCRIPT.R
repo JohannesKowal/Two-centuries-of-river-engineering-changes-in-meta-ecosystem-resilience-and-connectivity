@@ -4724,9 +4724,9 @@ TEXT <- tribble(
   "ROB",   2,    "body",    0,   "path length following node",
   "ROB",   3,    "bodyvar", 0,   "'removal by increasing'~bold('RCI')",
   "ROB",   4,    "foot",    0,   "\u2191 path length: less robust",
-  "DSM",   1,    "body",    0,   "Dissimilarities between network",
-  "DSM",   2,    "body",    0,   "layers representing different",
-  "DSM",   3,    "body",    0,   "functional groups of organisms",
+  "DSM",   1,    "body",    0,   "Dissimilarities between",
+  "DSM",   2,    "body",    0,   "network layers representing",
+  "DSM",   3,    "body",    0,   "different functional groups",
   "DSM",   4,    "foot",    0,   "\u2193 dissimilarity: loss of",
   "DSM",   5,    "foot",    0,   "functional diversity"
 )
@@ -4742,14 +4742,19 @@ ROWS <- TEXT %>%
   ) %>%
   ungroup()
 
+CENTERED <- c("RCI", "VAL", "CCI", "CLU", "MUL", "MOD", "ROB", "DSM")
+
 TEXT_POS <- TEXT %>%
   left_join(TYPES, by = "TYPE") %>%
   left_join(BOXES, by = "ID") %>%
   left_join(ROWS, by = c("ID", "ROW")) %>%
+  group_by(ID) %>%
+  mutate(EXTRA = max(case_when(TYPE == "foot" ~ 1, TYPE == "fnote" ~ .5, TRUE ~ 0))) %>%
+  ungroup() %>%
   mutate(
     LEFT  = (STYLE == "box" | ID == "NET_1") & !ID %in% c("RCI", "CCI"),
     TOP_Y = if_else(STYLE == "chip", Y1 - TOP - 3.6, Y1 - HEAD - TOP),
-    SPARE = if_else(STYLE == "chip", (TOP_Y - Y0 - TOP) - USED, 0),
+    SPARE = if_else(STYLE == "chip" | ID %in% CENTERED, (TOP_Y - Y0 - TOP) - USED - EXTRA, 0),
     X     = if_else(LEFT, X0 + PAD + DX, (X0 + X1) / 2),
     Y     = TOP_Y - SPARE / 2 - Y_OFF - case_when(TYPE == "foot" ~ 1, TYPE == "fnote" ~ .5, TRUE ~ 0),
     HJUST = if_else(LEFT, 0, .5),
@@ -5099,6 +5104,8 @@ P_DISS_ICON <- ggplot(DISSIMILARITY, aes(x = as.numeric(YEAR), y = DISSIMILARITY
   scale_fill_manual(values = YEAR_COLOURS) +
   ICON_THEME
 
+icon_y0 <- function(Y_BOX) (Y_BOX[1] + Y_BOX[2] - HEAD) / 2 - (INS_H - 2) / 2
+
 RES_ICONS <- tibble(
   PLOT = list(P_MESH_ICON, P_ROB_ICON, P_DISS_ICON),
   X1   = c(COL_X1[2], X_MID[2], X_RIGHT[2]) - PAD,
@@ -5107,7 +5114,7 @@ RES_ICONS <- tibble(
 ) %>%
   mutate(
     X0 = X1 - INS_W,
-    Y0 = Y_RES[1] + KEY_DY,
+    Y0 = icon_y0(Y_RES),
     Y1 = Y0 + INS_H
   )
 
@@ -5121,7 +5128,7 @@ RES_LABELS <- bind_rows(
 )
 
 VAL_X0 <- X_MID[2] - PAD - INS_W
-VAL_Y0 <- Y_IDX[1] + KEY_DY
+VAL_Y0 <- icon_y0(Y_IDX)
 
 VAL_DUMMY <- tibble(
   PRES = factor(rep(c("Present", "Absent"), each = 80), levels = c("Present", "Absent")),
